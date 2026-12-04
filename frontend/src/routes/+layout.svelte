@@ -1,6 +1,6 @@
 <script lang="ts">
   import { beforeNavigate } from '$app/navigation';
-  import { page, updated } from '$app/stores';
+  import { page, updated } from '$app/state';
   import { onMount } from 'svelte';
   import '../app.css';
 
@@ -10,13 +10,13 @@
    * viewer/stream workflow has no navigation, no controls and no page scroll.
    */
   const CLEAN_ROUTES = ['/overlay/', '/render/', '/watch/'];
-  $: cleanRoute = CLEAN_ROUTES.some((prefix) => $page.url.pathname.startsWith(prefix));
+  $: cleanRoute = CLEAN_ROUTES.some((prefix) => page.url.pathname.startsWith(prefix));
   /**
    * Game screens keep their own chrome to a minimum so the battle viewport is
    * substantially visible without scrolling on a normal laptop viewport.
    */
-  $: focusRoute = $page.url.pathname.startsWith('/battle/') ||
-    /^\/challenges\/[^/]+$/.test($page.url.pathname);
+  $: focusRoute = page.url.pathname.startsWith('/battle/') ||
+    /^\/challenges\/[^/]+$/.test(page.url.pathname);
   $: if (typeof document !== 'undefined') {
     document.documentElement.dataset.overlay = String(cleanRoute);
   }
@@ -24,7 +24,7 @@
   // ones it still remembers and the whole app looks broken. Once a new version is detected,
   // send the next navigation through the server to pick the current build up.
   beforeNavigate((navigation) => {
-    if ($updated && navigation.willUnload === false && navigation.to?.url) {
+    if (updated.current && navigation.willUnload === false && navigation.to?.url) {
       navigation.cancel();
       location.href = navigation.to.url.href;
     }
@@ -66,18 +66,18 @@
       the utility menu instead of a permanent header row.
     -->
     <nav aria-label="Primary navigation">
-      <a class:active={$page.url.pathname === '/'} href="/"><i class="ph ph-house" aria-hidden="true"></i><span>Home</span></a>
-      <a class:active={$page.url.pathname.startsWith('/matches') || $page.url.pathname.startsWith('/battle') || $page.url.pathname.startsWith('/replay') || $page.url.pathname.startsWith('/tournaments') || $page.url.pathname.startsWith('/new')} href="/matches"><i class="ph ph-sword" aria-hidden="true"></i><span>Battle</span></a>
-      <a class:active={$page.url.pathname.startsWith('/challenges')} href="/challenges"><i class="ph ph-map-trifold" aria-hidden="true"></i><span>Draft</span></a>
+      <a class:active={page.url.pathname === '/'} href="/"><i class="ph ph-house" aria-hidden="true"></i><span>Home</span></a>
+      <a class:active={page.url.pathname.startsWith('/matches') || page.url.pathname.startsWith('/battle') || page.url.pathname.startsWith('/replay') || page.url.pathname.startsWith('/tournaments') || page.url.pathname.startsWith('/new')} href="/matches"><i class="ph ph-sword" aria-hidden="true"></i><span>Battle</span></a>
+      <a class:active={page.url.pathname.startsWith('/challenges')} href="/challenges"><i class="ph ph-map-trifold" aria-hidden="true"></i><span>Draft</span></a>
     </nav>
     <div class="header-actions">
       <details bind:this={utilityMenu} class="utility-menu">
         <summary title="More" aria-label="More"><i class="ph ph-sliders-horizontal" aria-hidden="true"></i></summary>
         <div class="utility-menu-panel" role="none" on:click={() => utilityMenu && (utilityMenu.open = false)}>
-          <a class:active={$page.url.pathname.startsWith('/admin')} href="/admin"><i class="ph ph-squares-four" aria-hidden="true"></i>Dashboard</a>
-          <a class:active={$page.url.pathname.startsWith('/tournaments')} href="/tournaments"><i class="ph ph-trophy" aria-hidden="true"></i>Tournaments</a>
-          <a class:active={$page.url.pathname.startsWith('/teams')} href="/teams"><i class="ph ph-users-three" aria-hidden="true"></i>Teams</a>
-          <a class:active={$page.url.pathname.startsWith('/settings')} href="/settings"><i class="ph ph-sliders-horizontal" aria-hidden="true"></i>Settings</a>
+          <a class:active={page.url.pathname.startsWith('/admin')} href="/admin"><i class="ph ph-squares-four" aria-hidden="true"></i>Dashboard</a>
+          <a class:active={page.url.pathname.startsWith('/tournaments')} href="/tournaments"><i class="ph ph-trophy" aria-hidden="true"></i>Tournaments</a>
+          <a class:active={page.url.pathname.startsWith('/teams')} href="/teams"><i class="ph ph-users-three" aria-hidden="true"></i>Teams</a>
+          <a class:active={page.url.pathname.startsWith('/settings')} href="/settings"><i class="ph ph-sliders-horizontal" aria-hidden="true"></i>Settings</a>
         </div>
       </details>
       <button class="icon-button" on:click={toggleTheme} aria-label={`Use ${theme === 'dark' ? 'light' : 'dark'} application theme`}><i class={`ph ${theme === 'dark' ? 'ph-sun' : 'ph-moon'}`} aria-hidden="true"></i></button>

@@ -1,16 +1,20 @@
-import { env } from '$env/dynamic/public';
+import {
+  PUBLIC_API_URL,
+  PUBLIC_RENDER_API_URL,
+  PUBLIC_WS_URL
+} from '$app/env/public';
 import { authHeaders, withWebsocketToken } from './auth-token';
 import { errorMessage } from './errors';
 import type { BrandAsset, BrandAssetKind, BrandAssetLibrary, ExportBackend, ExportPreflight, FormatCatalog, FormatDescriptor, FormatGroup, MatchArchive, NarratorProfile, NarratorSettings, ProductionProfile, ProductionStyle, ProductionTimeline, ProviderKind, RenderEngine, RendererCapabilities, StylePreset, VideoExportJob, VideoExportPreset, VoicePersona, VoicePool, VoicePreset } from './types';
 import type { RendererConfig } from './presentation/types';
 
 export const apiBase = () => {
-  const fallback = env.PUBLIC_API_URL || 'http://localhost:8001';
+  const fallback = PUBLIC_API_URL || 'http://localhost:8001';
   if (typeof location === 'undefined' || !location.pathname.startsWith('/render/')) return fallback;
   const hostBrowser = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
-  return hostBrowser ? fallback : env.PUBLIC_RENDER_API_URL || fallback;
+  return hostBrowser ? fallback : PUBLIC_RENDER_API_URL || fallback;
 };
-export const wsBase = () => env.PUBLIC_WS_URL || apiBase().replace(/^http/, 'ws');
+export const wsBase = () => PUBLIC_WS_URL || apiBase().replace(/^http/, 'ws');
 
 export { apiToken, setApiToken } from './auth-token';
 
