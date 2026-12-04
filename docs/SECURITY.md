@@ -46,7 +46,7 @@ The pinned upstream Pokémon Showdown production dependency audit currently repo
 trees not exercised by KoalaBattle's validator. The local engine is pinned and isolated; a
 blind major `npm audit fix` would change the compatibility target. Upgrade only with the real
 Random/custom-team integration gates. KoalaBattle frontend production and development audits
-both report zero findings. Python uses `httpx2==2.10.0` for Starlette's supported test client
+both report zero findings. Python uses `httpx2==2.12.0` for Starlette's supported test client
 path; provider SDKs may still independently depend on `httpx`.
 
 Do not use a `PUBLIC_` variable for a provider secret. Do not place a key in a compatible
